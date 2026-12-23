@@ -3,7 +3,7 @@ import Playgrounds
 
 struct ContentView: View {
     var body: some View {
-        ExperiencePrototypeSwitcher() // PROTOTYPE
+        ExperienceVariantC() // PROTOTYPE
     }
 }
 

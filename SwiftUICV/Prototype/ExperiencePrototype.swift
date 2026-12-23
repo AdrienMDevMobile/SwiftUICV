@@ -1,7 +1,7 @@
 // PROTOTYPE — jetable, branche `prototype/experience-screen`, ne jamais merger.
 // Question : à quoi ressemble l'écran Expérience en SwiftUI (conventions iOS + couleurs Android),
 // en clair, en sombre et en Dynamic Type 200 % ? 3 variantes, switcher flottant en bas.
-// A = parité Android (cartes à bandeau vert), B = List native iOS, C = frise chronologique.
+// Variante C (frise chronologique) mise de côté ; A retenue (voir branche prototype/experience-screen).
 
 import SwiftUI
 
@@ -50,10 +50,6 @@ extension Color {
     static let darkerGreen = Color(hex: 0x3D5E05)
 }
 
-private struct HeaderColors { let background: Color; let content: Color }
-private func headerColors(_ e: ProtoExperience) -> HeaderColors {
-    e.professional ? .init(background: .lighterGreen, content: .black) : .init(background: .darkerGreen, content: .white)
-}
 
 // MARK: - Helpers (versions prototype, à réécrire proprement)
 
@@ -104,75 +100,6 @@ private struct Logo: View {
     }
 }
 
-// MARK: - Variante A : parité Android (cartes à bandeau)
-
-struct ExperienceVariantA: View {
-    @ScaledMetric private var logo: CGFloat = 40
-    var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 16) {
-                ForEach(protoExperiences) { e in
-                    let c = headerColors(e)
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack(spacing: 12) {
-                            Logo(url: e.logo, tint: c.content, size: logo)
-                            Text(e.name).font(.title3.bold()).foregroundStyle(c.content)
-                                .frame(maxWidth: .infinity).multilineTextAlignment(.center)
-                                .accessibilityAddTraits(.isHeader)
-                        }
-                        .padding(12)
-                        .background(c.background)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("\(protoDate(e.begin)) - \(protoDate(e.end))").bold()
-                            Text(protoDuration(e.begin, e.end)).bold()
-                            if let emp = e.employer { Text(emp).bold() }
-                            ForEach(e.informations, id: \.self) { Text(protoHTML($0)) }
-                                .padding(.top, 4)
-                        }
-                        .padding(12)
-                    }
-                    .background(.background)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .shadow(radius: e.professional ? 6 : 2)
-                }
-            }
-            .padding(12)
-        }
-        .background(Color.secondary.opacity(0.08))
-    }
-}
-
-// MARK: - Variante B : List native iOS
-
-struct ExperienceVariantB: View {
-    @ScaledMetric private var logo: CGFloat = 36
-    var body: some View {
-        NavigationStack {
-            List { ForEach(protoExperiences) { e in
-                Section {
-                    HStack(alignment: .top, spacing: 12) {
-                        Logo(url: e.logo, tint: headerColors(e).content, size: logo)
-                            .padding(6).background(headerColors(e).background, in: RoundedRectangle(cornerRadius: 10))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(e.name).font(.headline).accessibilityAddTraits(.isHeader)
-                            if let emp = e.employer { Text(emp).font(.subheadline) }
-                            Text("\(protoDate(e.begin)) – \(protoDate(e.end)) · \(protoDuration(e.begin, e.end))")
-                                .font(.footnote).foregroundStyle(.secondary)
-                        }
-                    }
-                    ForEach(e.informations, id: \.self) { info in
-                        Label { Text(protoHTML(info)) } icon: { Image(systemName: "checkmark").foregroundStyle(Color.darkerGreen) }
-                    }
-                }
-            } }
-            #if os(iOS)
-            .listStyle(.insetGrouped)
-            #endif
-            .navigationTitle("Expériences")
-        }
-    }
-}
-
 // MARK: - Variante C : frise chronologique
 
 struct ExperienceVariantC: View {
@@ -212,39 +139,6 @@ struct ExperienceVariantC: View {
     }
 }
 
-// MARK: - Switcher flottant (prototype seulement)
-
-struct ExperiencePrototypeSwitcher: View {
-    @AppStorage("proto.experience.variant") private var variant = 0
-    private let names = ["A (parité Android)", "B (List iOS)", "C (frise)"]
-    var body: some View {
-        ZStack(alignment: .bottom) {
-            Group {
-                switch variant {
-                case 1: ExperienceVariantB()
-                case 2: ExperienceVariantC()
-                default: ExperienceVariantA()
-                }
-            }
-            HStack(spacing: 16) {
-                Button { variant = (variant + 2) % 3 } label: { Image(systemName: "chevron.left") }
-                Text(names[variant]).font(.footnote.monospaced())
-                Button { variant = (variant + 1) % 3 } label: { Image(systemName: "chevron.right") }
-            }
-            .padding(.horizontal, 16).padding(.vertical, 10)
-            .background(.black.opacity(0.85), in: Capsule())
-            .foregroundStyle(.white)
-            .padding(.bottom, 8)
-        }
-    }
-}
-
-#Preview("A clair") { ExperienceVariantA() }
-#Preview("A sombre") { ExperienceVariantA().preferredColorScheme(.dark) }
-#Preview("A 200 %") { ExperienceVariantA().dynamicTypeSize(.accessibility3) }
-#Preview("B clair") { ExperienceVariantB() }
-#Preview("B sombre") { ExperienceVariantB().preferredColorScheme(.dark) }
-#Preview("B 200 %") { ExperienceVariantB().dynamicTypeSize(.accessibility3) }
 #Preview("C clair") { ExperienceVariantC() }
 #Preview("C sombre") { ExperienceVariantC().preferredColorScheme(.dark) }
 #Preview("C 200 %") { ExperienceVariantC().dynamicTypeSize(.accessibility3) }
