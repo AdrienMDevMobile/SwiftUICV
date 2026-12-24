@@ -78,6 +78,17 @@
         }
       }
     },
+    "quote_accessibility_author" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par %1$@"
+          }
+        }
+      }
+    },
     "show_more" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -173,6 +184,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temps libre, passions et santés"
+          }
+        }
+      }
+    },
+    "title_quotes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes citations favorites"
           }
         }
       }

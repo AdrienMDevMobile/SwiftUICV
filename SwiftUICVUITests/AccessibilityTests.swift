@@ -108,6 +108,49 @@ final class AccessibilityTests: XCTestCase {
     }
 
     @MainActor
+    func testOtherLight() throws {
+        let app = launch()
+        app.tabBars.buttons["Autres"].tap()
+
+        XCTAssertTrue(app.staticTexts["Diplomes"].waitForExistence(timeout: 10))
+        try assertHeader(app.staticTexts["Diplomes"])
+        try assertHeader(app.staticTexts["Mes citations favorites"])
+        try assertHeader(app.staticTexts["Temps libre, passions et santés"])
+        try assertHeader(app.staticTexts["Remerciements"])
+        XCTAssertTrue(app.staticTexts["At vero, Accusamus et iusto, 14 juil. 2017 - 2 oct. 2019"].exists)
+        XCTAssertTrue(app.staticTexts["Similique sunt in culpa., Par Officia Deserunt"].exists)
+        XCTAssertTrue(app.staticTexts["Nam libero, Tempore"].exists)
+        XCTAssertTrue(app.staticTexts["Impedit quo minus id quod maxime placeat."].exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Version ")).firstMatch.exists)
+
+        try auditOther(app)
+    }
+
+    @MainActor
+    func testOtherDark() throws {
+        let app = launch(appearance: .dark)
+        app.tabBars.buttons["Autres"].tap()
+        XCTAssertTrue(app.staticTexts["Mes citations favorites"].waitForExistence(timeout: 10))
+        try auditOther(app)
+    }
+
+    @MainActor
+    func testOtherAX3() throws {
+        let app = launch(textSize: .accessibilityExtraLarge)
+        app.tabBars.buttons["Autres"].tap()
+        XCTAssertTrue(app.staticTexts["Mes citations favorites"].waitForExistence(timeout: 10))
+        try app.performAccessibilityAudit()
+    }
+
+    @MainActor
+    func testOtherXXXL() throws {
+        let app = launch(textSize: .extraExtraExtraLarge)
+        app.tabBars.buttons["Autres"].tap()
+        XCTAssertTrue(app.staticTexts["Mes citations favorites"].waitForExistence(timeout: 10))
+        try auditOther(app)
+    }
+
+    @MainActor
     private func launch(
         appearance: XCUIDevice.Appearance = .light,
         textSize: UIContentSizeCategory = .large
@@ -142,6 +185,27 @@ final class AccessibilityTests: XCTestCase {
                 // Texte en cours de défilement, mesuré à travers la barre d'onglets translucide du système.
                 guard let element = issue.element else { return false }
                 return element.frame.intersects(app.tabBars.firstMatch.frame)
+            default:
+                return false
+            }
+        }
+    }
+
+    /// Deux exceptions ; tout autre problème fait échouer l'audit.
+    @MainActor
+    private func auditOther(_ app: XCUIApplication) throws {
+        var clippedTexts = 0
+        try app.performAccessibilityAudit { issue in
+            switch issue.auditType {
+            case .contrast:
+                // Date à cheval sur le bord du logo de fond, qui fausse la mesure.
+                // Contraste calculé sur ce logo : environ 13:1 en clair, 10:1 en sombre.
+                return issue.element?.label == "14 juil. 2017 - 2 oct. 2019"
+            case .textClipped:
+                // Citation dans une carte de hauteur fixe : son texte rétrécit (`minimumScaleFactor`) au lieu d'être coupé.
+                // L'audit ne donne pas l'élément : un seul signalement est donc toléré.
+                clippedTexts += 1
+                return issue.element == nil && clippedTexts == 1
             default:
                 return false
             }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct OtherScreen: View {
     let repository: any OtherRepository
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         LoadableView(load: repository.other) { other in
@@ -10,6 +11,11 @@ struct OtherScreen: View {
                     if !other.studies.isEmpty {
                         section(.titleDiplomas) {
                             Carousel(count: other.studies.count) { StudyCard(study: other.studies[$0]) }
+                        }
+                    }
+                    if !other.quotes.isEmpty {
+                        section(.titleQuotes) {
+                            quotes(other.quotes)
                         }
                     }
                     if !other.hobbies.isEmpty {
@@ -32,6 +38,23 @@ struct OtherScreen: View {
                 }
                 .padding(.vertical, 12)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func quotes(_ quotes: [Quote]) -> some View {
+        let card = { (index: Int) in
+            QuoteCard(quote: quotes[index], isImageLeading: !index.isMultiple(of: 2))
+        }
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 16) {
+                ForEach(quotes.indices, id: \.self) { index in
+                    // Sans lui, les cartes feraient boucler le layout.
+                    card(index).containerRelativeFrame(.horizontal)
+                }
+            }
+        } else {
+            Carousel(count: quotes.count, card: card)
         }
     }
 
