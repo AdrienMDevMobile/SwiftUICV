@@ -15,6 +15,8 @@ extension Color {
     static let quoteBackground = Color(light: 0x000000, dark: 0x444444)
     static let onQuoteBackground = Color.white
 
+    static let signature = Color(hex: 0x284E11)
+
     static let skillHigh = Color(hex: 0x49BF66)
     static let skillMedium = Color(hex: 0xF2D22E)
     static let skillLow = Color(hex: 0xF25749)
