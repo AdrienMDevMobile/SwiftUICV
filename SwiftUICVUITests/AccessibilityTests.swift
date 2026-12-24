@@ -21,6 +21,41 @@ final class AccessibilityTests: XCTestCase {
     }
 
     @MainActor
+    func testSkillsLight() throws {
+        let app = launch()
+        app.tabBars.buttons["Compétences"].tap()
+
+        XCTAssertTrue(app.staticTexts["Ut enim"].waitForExistence(timeout: 10))
+        try assertHeader(app.staticTexts["Ut enim"])
+        try assertHeader(app.staticTexts["Minim veniam"])
+        XCTAssertTrue(app.descendants(matching: .any)["80% pour la compétence Ut enim"].exists)
+        XCTAssertTrue(app.staticTexts["Quis nostrud, Exercitation"].exists)
+
+        let explanation = app.staticTexts["Ullamco laboris\nnisi ut aliquip"]
+        XCTAssertFalse(explanation.exists)
+        app.buttons["En savoir plus sur Ut enim"].tap()
+        XCTAssertTrue(explanation.waitForExistence(timeout: 10))
+
+        try app.performAccessibilityAudit()
+    }
+
+    @MainActor
+    func testSkillsDark() throws {
+        let app = launch(appearance: .dark)
+        app.tabBars.buttons["Compétences"].tap()
+        app.buttons["En savoir plus sur Ut enim"].tap()
+        try app.performAccessibilityAudit()
+    }
+
+    @MainActor
+    func testSkillsAX3() throws {
+        let app = launch(textSize: .accessibilityExtraLarge)
+        app.tabBars.buttons["Compétences"].tap()
+        app.buttons["En savoir plus sur Ut enim"].tap()
+        try app.performAccessibilityAudit()
+    }
+
+    @MainActor
     private func launch(
         appearance: XCUIDevice.Appearance = .light,
         textSize: UIContentSizeCategory = .large

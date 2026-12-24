@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "button_show_more_description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En savoir plus sur %1$@"
+          }
+        }
+      }
+    },
     "error_page" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -56,6 +67,28 @@
         }
       }
     },
+    "show_more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En savoir plus"
+          }
+        }
+      }
+    },
+    "skill_bar_description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pour la compétence %2$@"
+          }
+        }
+      }
+    },
     "tab_experience" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -63,6 +96,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expériences"
+          }
+        }
+      }
+    },
+    "tab_skills" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compétences"
           }
         }
       }
