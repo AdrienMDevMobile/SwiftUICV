@@ -15,7 +15,7 @@ SwiftUICV is a native SwiftUI app for iPhone only, portrait only, iOS 17.0 minim
 
 - XCUITest only, in `SwiftUICVUITests/`. No Swift Testing and no unit-test target.
 - Run them: `xcodebuild test -project SwiftUICV.xcodeproj -scheme SwiftUICV -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO`.
-- One test: add `-only-testing:SwiftUICVUITests/LaunchTests/testLaunchShowsFirstScreen`.
+- One test: add `-only-testing:SwiftUICVUITests/ScreenStateTests/testErrorPage`.
 
 ## Project file format
 
@@ -29,6 +29,9 @@ SwiftUICV is a native SwiftUI app for iPhone only, portrait only, iOS 17.0 minim
 
 - In the app target, `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and approachable concurrency are enabled, so types are main-actor-isolated by default. Use `nonisolated` explicitly for background work. The test target keeps the default isolation: mark test methods `@MainActor`.
 - `MEMBER_IMPORT_VISIBILITY` is enabled in the app target: every file must import the modules whose members it uses.
+- Each feature has `Domain/`, `Data/` and `UI/`. Its real repository goes through `CachedLoader`, its screen through `LoadableView`, both in `Core/`.
+- `-uiTestScenario content|error|loading` (Debug only) replaces the repositories with the fakes in `Testing/`, without SwiftData or network.
+- UI strings are manual keys in `Localizable.xcstrings` (French only), used through generated symbols: `Text(.errorPage)`.
 - The app entry point is `@main struct MyApp` in `SwiftUICV/MyApp.swift`.
 
 ## Agent skills
