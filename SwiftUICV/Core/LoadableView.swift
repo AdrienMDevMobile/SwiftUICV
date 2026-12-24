@@ -13,20 +13,24 @@ struct LoadableView<Value, Content: View>: View {
     @State private var phase = Phase.loading
 
     var body: some View {
-        switch phase {
-        case .loading:
-            LoadingPage().task {
-                do {
-                    phase = .content(try await load())
-                } catch {
-                    // Changer d'onglet annule la tâche : rester en chargement, il reprendra au retour.
-                    if !Task.isCancelled { phase = .error }
+        Group {
+            switch phase {
+            case .loading:
+                LoadingPage().task {
+                    do {
+                        phase = .content(try await load())
+                    } catch {
+                        // Changer d'onglet annule la tâche : rester en chargement, il reprendra au retour.
+                        if !Task.isCancelled { phase = .error }
+                    }
                 }
+            case .error:
+                ErrorPage()
+            case .content(let value):
+                content(value)
             }
-        case .error:
-            ErrorPage()
-        case .content(let value):
-            content(value)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.screenBackground)
     }
 }

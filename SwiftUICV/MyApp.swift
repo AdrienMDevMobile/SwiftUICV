@@ -20,6 +20,7 @@ import SwiftUI
                 ExperienceScreen(repository: experienceRepository)
                     .tabItem { Label(.tabExperience, systemImage: "briefcase") }
             }
+            .tint(.border)
         }
     }
 }

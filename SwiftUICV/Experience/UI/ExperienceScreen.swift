@@ -5,14 +5,13 @@ struct ExperienceScreen: View {
 
     var body: some View {
         LoadableView(load: repository.experiences) { experiences in
-            List(Array(experiences.enumerated()), id: \.offset) { _, experience in
-                VStack(alignment: .leading) {
-                    Text(experience.name).font(.headline)
-                    if let employer = experience.employer {
-                        Text(employer)
+            ScrollView {
+                LazyVStack(spacing: 16) {
+                    ForEach(Array(experiences.enumerated()), id: \.offset) { _, experience in
+                        ExperienceCard(experience: experience)
                     }
                 }
-                .accessibilityElement(children: .combine)
+                .padding(12)
             }
         }
     }
