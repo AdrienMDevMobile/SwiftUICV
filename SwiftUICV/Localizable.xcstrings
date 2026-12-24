@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "birth_years" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ans"
+          }
+        }
+      }
+    },
     "button_show_more_description" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -107,6 +118,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compétences"
+          }
+        }
+      }
+    },
+    "tab_welcome" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accueil"
           }
         }
       }

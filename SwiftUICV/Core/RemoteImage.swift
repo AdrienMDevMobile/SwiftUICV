@@ -14,6 +14,8 @@ struct RemoteImage: View {
     var description: String?
     /// `.template` = image teintée par le `foregroundStyle` de l'appelant.
     var renderingMode = Image.TemplateRenderingMode.original
+    /// `.fill` déborde du cadre : l'appelant découpe.
+    var contentMode = ContentMode.fit
     @Environment(\.loadImage) private var loadImage
     @State private var phase = Phase.loading
 
@@ -30,7 +32,7 @@ struct RemoteImage: View {
                 Image(uiImage: image)
                     .renderingMode(renderingMode)
                     .resizable()
-                    .scaledToFit()
+                    .aspectRatio(contentMode: contentMode)
                     .accessibilityLabel(description ?? "")
                     .accessibilityHidden(description == nil)
             }

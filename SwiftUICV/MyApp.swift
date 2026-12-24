@@ -3,14 +3,15 @@ import UIKit
 
 @main struct MyApp: App {
     private enum Screen {
-        case experience, skills
+        case welcome, experience, skills
     }
 
     /// Explicite : sans elle, iOS 27 ignore le premier changement d'onglet après le lancement.
-    @State private var selectedScreen = Screen.experience
+    @State private var selectedScreen = Screen.welcome
     private let experienceRepository: any ExperienceRepository
     private let loadImage: @MainActor (URL) async throws -> UIImage
     private let skillsRepository: any SkillsRepository
+    private let welcomeRepository: any WelcomeRepository
 
     init() {
         #if DEBUG
@@ -18,6 +19,7 @@ import UIKit
             experienceRepository = FakeExperienceRepository(scenario: scenario)
             loadImage = UITestScenario.grayImage
             skillsRepository = FakeSkillsRepository(scenario: scenario)
+            welcomeRepository = FakeWelcomeRepository(scenario: scenario)
             return
         }
         #endif
@@ -25,11 +27,15 @@ import UIKit
         experienceRepository = CachedExperienceRepository(loader: loader)
         loadImage = ImageLoader.load
         skillsRepository = CachedSkillsRepository(loader: loader)
+        welcomeRepository = CachedWelcomeRepository(loader: loader)
     }
 
     var body: some Scene {
         WindowGroup {
             TabView(selection: $selectedScreen) {
+                WelcomeScreen(repository: welcomeRepository)
+                    .tabItem { Label(.tabWelcome, systemImage: "house") }
+                    .tag(Screen.welcome)
                 ExperienceScreen(repository: experienceRepository)
                     .tabItem { Label(.tabExperience, systemImage: "briefcase") }
                     .tag(Screen.experience)
