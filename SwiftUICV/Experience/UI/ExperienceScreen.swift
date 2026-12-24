@@ -18,15 +18,22 @@ struct ExperienceScreen: View {
 }
 
 #if DEBUG
+private struct ExperienceScreenPreview: View {
+    var body: some View {
+        ExperienceScreen(repository: FakeExperienceRepository(scenario: .content))
+            .environment(\.loadImage, UITestScenario.grayImage)
+    }
+}
+
 #Preview("Clair") {
-    ExperienceScreen(repository: FakeExperienceRepository(scenario: .content))
+    ExperienceScreenPreview()
 }
 
 #Preview("Sombre") {
-    ExperienceScreen(repository: FakeExperienceRepository(scenario: .content)).preferredColorScheme(.dark)
+    ExperienceScreenPreview().preferredColorScheme(.dark)
 }
 
 #Preview("AX3") {
-    ExperienceScreen(repository: FakeExperienceRepository(scenario: .content)).dynamicTypeSize(.accessibility3)
+    ExperienceScreenPreview().dynamicTypeSize(.accessibility3)
 }
 #endif

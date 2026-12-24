@@ -21,6 +21,20 @@ final class AccessibilityTests: XCTestCase {
     }
 
     @MainActor
+    func testExperienceDark() throws {
+        let app = launch(appearance: .dark)
+        XCTAssertTrue(app.staticTexts["Lorem ipsum dolor"].waitForExistence(timeout: 10))
+        try app.performAccessibilityAudit()
+    }
+
+    @MainActor
+    func testExperienceAX3() throws {
+        let app = launch(textSize: .accessibilityExtraLarge)
+        XCTAssertTrue(app.staticTexts["Lorem ipsum dolor"].waitForExistence(timeout: 10))
+        try app.performAccessibilityAudit()
+    }
+
+    @MainActor
     private func launch(
         appearance: XCUIDevice.Appearance = .light,
         textSize: UIContentSizeCategory = .large

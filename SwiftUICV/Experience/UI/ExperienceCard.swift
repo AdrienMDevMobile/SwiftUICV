@@ -2,17 +2,29 @@ import SwiftUI
 
 struct ExperienceCard: View {
     let experience: Experience
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric private var logoSize: CGFloat = 40
 
     var body: some View {
+        let headerLayout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 12))
+        let headerContent = experience.isProfessional ? Color.onProfessionalHeader : .onPersonalHeader
         VStack(spacing: 0) {
-            Text(experience.name)
-                .font(.title3.bold())
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity)
-                .padding(12)
-                .foregroundStyle(experience.isProfessional ? Color.onProfessionalHeader : .onPersonalHeader)
-                .background(experience.isProfessional ? Color.professionalHeader : .personalHeader)
+            headerLayout {
+                RemoteImage(url: experience.logoURL, renderingMode: .template)
+                    .frame(width: logoSize, height: logoSize)
+                Text(experience.name)
+                    .font(.title3.bold())
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(12)
+            .foregroundStyle(headerContent)
+            // Le spinner prend la teinte de l'app, illisible sur le bandeau.
+            .tint(headerContent)
+            .background(experience.isProfessional ? Color.professionalHeader : .personalHeader)
             VStack(alignment: .leading, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(experience.period.datesText)
@@ -49,6 +61,7 @@ private struct ExperienceCardPreview: View {
                 .padding(12)
             }
         }
+        .environment(\.loadImage, UITestScenario.grayImage)
     }
 }
 
