@@ -32,6 +32,7 @@ struct WelcomeElementView: View {
                             .contentShape(.rect)
                     }
                     .tint(.primary)
+                    .accessibilityAddTraits(style.isHeading ? .isHeader : [])
                 } else {
                     text.accessibilityAddTraits(style.isHeading ? .isHeader : [])
                 }
@@ -39,7 +40,10 @@ struct WelcomeElementView: View {
             // Même hauteur pour les coordonnées, avec ou sans lien.
             .frame(minHeight: icon == nil ? nil : 44)
         case .birthday(let date):
-            Text(.birthYears(Calendar.paris.yearsAndMonths(from: date, to: .now).years))
+            // Une app restée ouverte change d'âge à minuit.
+            TimelineView(.everyMinute) { context in
+                Text(.birthYears(Calendar.paris.yearsAndMonths(from: date, to: context.date).years))
+            }
         case .quote(let html):
             Text(AttributedString(lightHTML: html))
                 .multilineTextAlignment(.center)

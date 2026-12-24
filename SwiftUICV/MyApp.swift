@@ -27,7 +27,7 @@ import UIKit
         #endif
         let loader = CachedLoader(store: Result { try CachedPayload.openStore() })
         experienceRepository = CachedExperienceRepository(loader: loader)
-        loadImage = ImageLoader.load
+        loadImage = EnvironmentValues().loadImage
         otherRepository = CachedOtherRepository(loader: loader)
         skillsRepository = CachedSkillsRepository(loader: loader)
         welcomeRepository = CachedWelcomeRepository(loader: loader)

@@ -3,6 +3,7 @@ import SwiftUI
 struct QuoteCard: View {
     let quote: Quote
     let isImageLeading: Bool
+    private let horizontalMargin: CGFloat = 12
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric private var height: CGFloat = 200
     @ScaledMetric(relativeTo: .title2) private var textSize: CGFloat = 24
@@ -31,7 +32,7 @@ struct QuoteCard: View {
         .tint(.onQuoteBackground)
         .background(Color.quoteBackground)
         .clipShape(.rect(cornerRadius: 20))
-        .padding(.horizontal, 12)
+        .padding(.horizontal, horizontalMargin)
     }
 
     /// En overlay : une image `.fill` ne doit pas agrandir la carte.
@@ -44,7 +45,7 @@ struct QuoteCard: View {
     private var sideImage: some View {
         image
             // Un tiers de la carte, marges latérales déduites.
-            .containerRelativeFrame(.horizontal) { width, _ in (width - 24) / 3 }
+            .containerRelativeFrame(.horizontal) { width, _ in (width - 2 * horizontalMargin) / 3 }
             .clipped()
     }
 

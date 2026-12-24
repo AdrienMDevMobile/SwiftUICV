@@ -34,7 +34,7 @@ final class AccessibilityTests: XCTestCase {
     func testWelcomeAX3() throws {
         let app = launch(textSize: .accessibilityExtraLarge)
         XCTAssertTrue(app.staticTexts["Nemo enim"].waitForExistence(timeout: 10))
-        try auditWelcome(app)
+        try auditWelcome(app, isAX3: true)
     }
 
     @MainActor
@@ -167,7 +167,7 @@ final class AccessibilityTests: XCTestCase {
 
     /// Trois exceptions ; tout autre problème fait échouer l'audit.
     @MainActor
-    private func auditWelcome(_ app: XCUIApplication) throws {
+    private func auditWelcome(_ app: XCUIApplication, isAX3: Bool = false) throws {
         let addresses = ["quia@example.com", "example.com/voluptas", "example.com/sit"]
         var undetectedTexts = 0
         try app.performAccessibilityAudit { issue in
@@ -177,13 +177,15 @@ final class AccessibilityTests: XCTestCase {
                 guard let element = issue.element, element.elementType == .link else { return false }
                 return addresses.contains(element.label)
             case .elementDetection:
-                // L'audit lit « in » dans le logo LinkedIn, icône décorative ignorée par VoiceOver.
+                // Sauf à AX3, l'audit lit « in » dans le logo LinkedIn, icône décorative ignorée par VoiceOver.
                 // Il ne donne pas l'élément : un seul texte non détecté est donc toléré.
                 undetectedTexts += 1
-                return issue.element == nil && undetectedTexts == 1
+                return !isAX3 && issue.element == nil && undetectedTexts == 1
             case .contrast:
-                // Texte en cours de défilement, mesuré à travers la barre d'onglets translucide du système.
-                guard let element = issue.element else { return false }
+                // À AX3, la citation passe sous la barre d'onglets translucide du système, qui fausse la mesure.
+                guard isAX3, let element = issue.element, element.label == "Sed quia\nconsequuntur magni" else {
+                    return false
+                }
                 return element.frame.intersects(app.tabBars.firstMatch.frame)
             default:
                 return false
@@ -191,24 +193,13 @@ final class AccessibilityTests: XCTestCase {
         }
     }
 
-    /// Deux exceptions ; tout autre problème fait échouer l'audit.
+    /// Une exception ; tout autre problème fait échouer l'audit.
     @MainActor
     private func auditOther(_ app: XCUIApplication) throws {
-        var clippedTexts = 0
         try app.performAccessibilityAudit { issue in
-            switch issue.auditType {
-            case .contrast:
-                // Date à cheval sur le bord du logo de fond, qui fausse la mesure.
-                // Contraste calculé sur ce logo : environ 13:1 en clair, 10:1 en sombre.
-                return issue.element?.label == "14 juil. 2017 - 2 oct. 2019"
-            case .textClipped:
-                // Citation dans une carte de hauteur fixe : son texte rétrécit (`minimumScaleFactor`) au lieu d'être coupé.
-                // L'audit ne donne pas l'élément : un seul signalement est donc toléré.
-                clippedTexts += 1
-                return issue.element == nil && clippedTexts == 1
-            default:
-                return false
-            }
+            // Date à cheval sur le bord du logo de fond, qui fausse la mesure.
+            // Contraste calculé sur ce logo : environ 13:1 en clair, 10:1 en sombre.
+            issue.auditType == .contrast && issue.element?.label == "14 juil. 2017 - 2 oct. 2019"
         }
     }
 

@@ -11,14 +11,43 @@ struct WelcomeDTO: Decodable {
     }
 
     struct Element: Decodable {
-        let type: String
-        let value: String?
-        let style: WelcomeTextStyle?
-        let icon: WelcomeIcon?
-        let clickable: Clickable?
-        let keywords: [String]?
-        let imageDescription: String?
-        let tint: Bool?
+        enum Kind: String {
+            case text = "TEXT"
+            case birthday = "BIRTHDAY"
+            case quote = "QUOTE"
+            case keywords = "KEYWORDS"
+            case image = "IMAGE"
+        }
+
+        enum CodingKeys: CodingKey {
+            case type, value, style, icon, clickable, keywords, imageDescription, tint
+        }
+
+        /// `nil` = type inconnu.
+        let type: Kind?
+        private(set) var value: String?
+        private(set) var style: WelcomeTextStyle?
+        private(set) var icon: WelcomeIcon?
+        private(set) var clickable: Clickable?
+        private(set) var keywords: [String]?
+        private(set) var imageDescription: String?
+        private(set) var tint: Bool?
+
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            type = Kind(rawValue: try container.decode(String.self, forKey: .type))
+            // Les autres champs d'un type inconnu peuvent avoir n'importe quelle forme.
+            guard let type else { return }
+            value = try container.decodeIfPresent(String.self, forKey: .value)
+            if type != .birthday {
+                style = try container.decodeIfPresent(WelcomeTextStyle.self, forKey: .style)
+                icon = try container.decodeIfPresent(WelcomeIcon.self, forKey: .icon)
+            }
+            clickable = try container.decodeIfPresent(Clickable.self, forKey: .clickable)
+            keywords = try container.decodeIfPresent([String].self, forKey: .keywords)
+            imageDescription = try container.decodeIfPresent(String.self, forKey: .imageDescription)
+            tint = try container.decodeIfPresent(Bool.self, forKey: .tint)
+        }
     }
 
     struct Clickable: Decodable {
@@ -42,19 +71,19 @@ private extension WelcomeDTO.Element {
     /// `nil` = type inconnu ou élément incomplet : l'élément est ignoré.
     var domain: WelcomeElement? {
         switch type {
-        case "TEXT":
+        case .text:
             guard let value, let style else { return nil }
             return .text(value, style: style, icon: icon, link: clickable?.url)
-        case "BIRTHDAY":
+        case .birthday:
             return value.flatMap { Int($0) }.map { .birthday(Date(epochMilliseconds: $0)) }
-        case "QUOTE":
+        case .quote:
             return value.map { .quote($0) }
-        case "KEYWORDS":
+        case .keywords:
             return keywords.map { .keywords($0) }
-        case "IMAGE":
+        case .image:
             return value.flatMap { URL(string: $0) }
                 .map { .image($0, description: imageDescription, isTinted: tint ?? false) }
-        default:
+        case nil:
             return nil
         }
     }
